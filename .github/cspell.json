@@ -1,0 +1,4 @@
+{
+  "ignorePaths": ["node_modules/**", "coverage/**", "dist/**"],
+  "words": ["lcov", "jsdom", "tetris", "tsconfig", "vite", "vitest", "vscode"]
+}

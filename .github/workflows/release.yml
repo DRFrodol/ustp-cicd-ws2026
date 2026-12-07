@@ -34,6 +34,7 @@ jobs:
       - name: Create GitHub release
         run: |
           gh release create "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
             --title "USTP CI/CD Tetris ${GITHUB_REF_NAME}" \
             --generate-notes \
             "ustp-cicd-tetris-${GITHUB_REF_NAME}.zip"

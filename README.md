@@ -7,6 +7,7 @@ Play it online: <https://drfrodol.github.io/ustp-cicd-ws2026/>
 ![build](https://github.com/DRFrodol/ustp-cicd-ws2026/actions/workflows/build.yml/badge.svg?event=push)
 ![publish](https://github.com/DRFrodol/ustp-cicd-ws2026/actions/workflows/publish.yml/badge.svg)
 ![release](https://github.com/DRFrodol/ustp-cicd-ws2026/actions/workflows/release.yml/badge.svg)
+![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fdrfrodol.github.io%2Fustp-cicd-ws2026%2Fcoverage.json)
 
 ## Run locally
 

@@ -32,6 +32,16 @@ jobs:
           name: dist
           path: public
 
+      - name: Download coverage results
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-ubuntu-latest
+          path: coverage
+
+      - name: Write coverage data for the badge
+        run: |
+          node -e "const c=require('./coverage/coverage-summary.json').total; require('fs').writeFileSync('public/coverage.json', JSON.stringify({schemaVersion:1,label:'coverage',message:c.lines.pct+'%'}))"
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

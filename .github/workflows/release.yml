@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build application
+    # Reuse the build workflow (build + tests), no duplicated steps.
+    uses: ./.github/workflows/build.yml
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Package web application
+        run: |
+          cd dist
+          zip -r "../ustp-cicd-tetris-${GITHUB_REF_NAME}.zip" .
+          cd ..
+
+      - name: Create GitHub release
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "USTP CI/CD Tetris ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            "ustp-cicd-tetris-${GITHUB_REF_NAME}.zip"
+        env:
+          GH_TOKEN: ${{ github.token }}

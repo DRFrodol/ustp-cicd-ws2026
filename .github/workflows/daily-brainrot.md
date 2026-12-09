@@ -21,6 +21,16 @@ tools:
   bash:
     - "npm:*"
 
+network:
+  allowed:
+    - defaults
+    - copilot
+    - node
+
+concurrency:
+  group: daily-brainrot
+  cancel-in-progress: false
+
 safe-outputs:
   push-to-pull-request-branch:
     target: 15

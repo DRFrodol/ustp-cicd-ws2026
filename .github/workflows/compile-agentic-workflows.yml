@@ -18,13 +18,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_AW_COMPILE_TOKEN }}
 
       - name: Install GitHub Agentic Workflows
         run: gh extension install github/gh-aw
 
       - name: Compile agentic workflows
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GH_AW_COMPILE_TOKEN }}
         run: gh aw compile
 
       - name: Commit generated workflow files

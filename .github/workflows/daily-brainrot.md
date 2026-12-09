@@ -1,4 +1,3 @@
-
 ---
 on:
   schedule:
@@ -19,7 +18,9 @@ checkout:
 tools:
   edit:
   bash:
-    - "npm:*"
+    - "npm ci"
+    - "npm test"
+    - "npm run build"
 
 network:
   allowed:

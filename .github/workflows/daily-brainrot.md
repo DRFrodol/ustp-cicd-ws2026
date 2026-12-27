@@ -5,7 +5,11 @@ on:
       timezone: "Europe/Vienna"
   workflow_dispatch:
 
-engine: copilot
+engine:
+  id: copilot
+  model: gpt-4.1
+
+model-routing: false
 
 permissions:
   contents: read

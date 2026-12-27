@@ -1,4 +1,5 @@
 ---
+description: Enhances the Tetris game daily with 1 new brainrot feature and opens a Pull Request.
 on:
   schedule:
     - cron: "0 9 * * *"
@@ -11,6 +12,8 @@ engine:
 
 model-routing: false
 
+timeout-minutes: 30
+
 permissions:
   contents: read
   pull-requests: read
@@ -21,10 +24,11 @@ checkout:
 tools:
   edit:
   bash:
-    - "npm ci"
-    - "npm test"
-    - "npm run build"
     - "git log:*"
+    - "npm install"
+    - "npm run build"
+    - "npm test"
+    - "npm install && npm run build && npm test"
 
 network:
   allowed:
@@ -52,58 +56,58 @@ safe-outputs:
 
 # Daily Brainrot Evolution
 
-Every day, execute this exact task:
+You are an experienced game developer. Enhance the Tetris game in this
+repository on each run with **exactly 1 complete, working brainrot feature**
+that makes the game more absurd, chaotic, hilarious and over-the-top.
 
-"Make this Tetris game even more brainrot. Go completely over the top."
+**Efficiency Rules (follow strictly to avoid rate limits):**
+- Do **not** run file searches (`Search` / `glob`). All relevant paths are listed below.
+- Only read the files you actually need for your feature.
+- Never read `package-lock.json`, `node_modules/`, `dist/`, or `.github/`.
+- Combine **all changes to the same file into a single edit** (no fragmented single-line edits).
+- Batch shell commands (at most once at the end for verification).
+- Implement only **one** feature per run; keep the patch small (1-3 source files).
+- Write all files in English.
 
-## Objective
+## Step 1: Avoid Duplicate Work
 
-Turn the existing Tetris game into an increasingly
-absurd, chaotic, hilarious and over-the-top brainrot experience.
+- Run `git log --oneline -n 20` once to see which brainrot features previous
+  runs already implemented. Do not invent a feature that already exists.
 
-This is a continuous project. Every run must build
-upon all previous improvements that are already merged on main.
+## Step 2: Project Structure (do not search, read directly)
 
-## Instructions
+- `index.html` – HTML structure & UI
+- `src/main.ts` – game logic, rendering, controls & game loop
+- `src/style.css` – styling & visual effects
+- `src/main.test.ts` – unit tests (Vitest)
+- `test/setup.ts` – test setup
+- `README.md` – documentation
+- **Build & Tests:** `npm install && npm run build && npm test`
 
-1. Inspect the current state of the game on main.
-   Use `git log --oneline -n 30` to see which brainrot features
-   previous runs already implemented.
-2. Read the game files: `index.html`, files under `src/`,
-   files under `test/`.
-3. Invent and implement new brainrot features that have not
-   been implemented before: ridiculous animations, sounds, memes,
-   visual effects, power-ups and unexpected gameplay.
-4. Keep the game playable and technically functional.
-5. Do not remove existing brainrot features.
-6. Do not restart or rewrite the application from scratch.
-7. Only modify game files: `index.html`, files under `src/`,
-   files under `test/`, and `README.md`.
-8. Never modify `.github/**`, `package.json`, `package-lock.json`,
-   `tsconfig.json`, `vite.config.ts` or `vitest.config.ts`.
-9. Keep `README.md` additions short and plain: the repository runs a
-   spellcheck on Markdown files, so do not invent new slang words
-   there. Put creative slang and meme text into code files instead.
-10. Add or update unit tests for new game logic so the test suite
-    stays green.
+## Step 3: Implement & Verify
 
-## Validation
+- Implement exactly 1 new brainrot feature: ridiculous animations, sounds,
+  memes, visual effects, power-ups or unexpected gameplay.
+- Keep the game playable and technically functional.
+- Do not remove or rewrite existing features or the whole application.
+- Only modify game files: `index.html`, files under `src/`, files under
+  `test/`, and `README.md`.
+- Never modify `.github/**`, `package.json`, `package-lock.json`,
+  `tsconfig.json`, `vite.config.ts` or `vitest.config.ts`.
+- Keep `README.md` additions short and plain (the repository runs a
+  spellcheck on Markdown files); put creative slang and meme text into
+  code files instead.
+- Add or update unit tests in `src/main.test.ts` for new game logic.
+- Run `npm install && npm run build && npm test` **once** at the end.
+  Everything must pass; fix all errors introduced by your changes.
+- Do not publish changes if verification fails.
 
-Before publishing changes:
+## Step 4: Create Pull Request
 
-- Run `npm ci`.
-- Run `npm test`.
-- Run `npm run build`.
-- Fix all errors introduced by your changes.
-- Do not publish changes if validation fails.
-
-## Publishing
-
-- Create exactly one pull request with the `create_pull_request` tool.
-  The `[Brainrot Daily] ` title prefix is added automatically.
-- Describe the new features and the test and build results
-  in the pull request body.
-- Never merge, close or review the pull request yourself.
-  A separate auto-merge workflow merges it into main once all
-  required status checks pass.
-- Never create another branch or open more than one pull request.
+Create exactly one Pull Request with the `create_pull_request` tool:
+- **Title:** brief summary of the new feature (the `[Brainrot Daily] `
+  prefix is added automatically).
+- **Description:** what is new, how to test it, and the build/test results.
+- Never merge, close or review the pull request yourself. A separate
+  auto-merge workflow merges it into main once all required status checks
+  pass.

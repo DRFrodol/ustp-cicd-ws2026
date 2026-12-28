@@ -26,9 +26,9 @@ tools:
   bash:
     - "git log:*"
     - "npm install"
-    - "npm run build"
+    - "npm ci"
+    - "npm run:*"
     - "npm test"
-    - "npm install && npm run build && npm test"
 
 network:
   allowed:
@@ -65,7 +65,9 @@ that makes the game more absurd, chaotic, hilarious and over-the-top.
 - Only read the files you actually need for your feature.
 - Never read `package-lock.json`, `node_modules/`, `dist/`, or `.github/`.
 - Combine **all changes to the same file into a single edit** (no fragmented single-line edits).
-- Batch shell commands (at most once at the end for verification).
+- Run shell commands from the repository root. Do not use `npx`, `cd`,
+  pipes, redirects or `&&` chaining; run each command separately and at
+  most once for verification.
 - Implement only **one** feature per run; keep the patch small (1-3 source files).
 - Write all files in English.
 
@@ -82,7 +84,7 @@ that makes the game more absurd, chaotic, hilarious and over-the-top.
 - `src/main.test.ts` – unit tests (Vitest)
 - `test/setup.ts` – test setup
 - `README.md` – documentation
-- **Build & Tests:** `npm install && npm run build && npm test`
+- **Build & Tests:** run `npm install`, then `npm run build`, then `npm test` (each as its own command)
 
 ## Step 3: Implement & Verify
 
@@ -98,7 +100,8 @@ that makes the game more absurd, chaotic, hilarious and over-the-top.
   spellcheck on Markdown files); put creative slang and meme text into
   code files instead.
 - Add or update unit tests in `src/main.test.ts` for new game logic.
-- Run `npm install && npm run build && npm test` **once** at the end.
+- Run `npm install`, then `npm run build`, then `npm test` **once each** at
+  the end (separate commands, no chaining).
   Everything must pass; fix all errors introduced by your changes.
 - Do not publish changes if verification fails.
 

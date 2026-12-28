@@ -22,7 +22,13 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - name: Wait for required checks
-        run: gh pr checks "$PR_NUMBER" --required --watch --fail-fast --interval 30
+        run: |
+          for i in {1..30}; do
+            n=$(gh pr checks "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --required --json name --jq length 2>/dev/null || echo 0)
+            [ "${n:-0}" -gt 0 ] && break
+            sleep 10
+          done
+          gh pr checks "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --required --watch --fail-fast --interval 30
 
       - name: Merge into main
-        run: gh pr merge "$PR_NUMBER" --squash --delete-branch
+        run: gh pr merge "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --squash --delete-branch

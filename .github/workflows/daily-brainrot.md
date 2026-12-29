@@ -22,6 +22,7 @@ checkout:
   fetch-depth: 0
 
 tools:
+  github: false
   edit:
   bash:
     - "git log:*"
@@ -100,6 +101,12 @@ that makes the game more absurd, chaotic, hilarious and over-the-top.
   spellcheck on Markdown files); put creative slang and meme text into
   code files instead.
 - Add or update unit tests in `src/main.test.ts` for new game logic.
+- `test/setup.ts` already loads the DOM from `index.html`. In tests, get
+  elements with `document.querySelector`; never create duplicates.
+- Keep tests synchronous and do not use timers to wait for effects.
+- If tests still fail after 2 fix attempts, delete your new test if it is
+  only a DOM or visual check. If existing tests or the build fail, call
+  `report_incomplete` and stop.
 - Run `npm install`, then `npm run build`, then `npm test` **once each** at
   the end (separate commands, no chaining).
   Everything must pass; fix all errors introduced by your changes.

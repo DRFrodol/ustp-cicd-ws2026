@@ -6,6 +6,9 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
 
 concurrency:
   group: brainrot-merge-${{ github.event.pull_request.number }}
@@ -22,6 +25,10 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - name: Wait for required checks
+        # Read checks with the built-in GITHUB_TOKEN: fine-grained PATs need a
+        # dedicated "Checks: Read" permission for these endpoints.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..30}; do
             n=$(gh pr checks "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --required --json name --jq length 2>/dev/null || echo 0)
@@ -31,4 +38,5 @@ jobs:
           gh pr checks "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --required --watch --fail-fast --interval 30
 
       - name: Merge into main
+        # Merge with GH_AW_COMPILE_TOKEN (pull-requests: write), see job-level env.
         run: gh pr merge "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --squash --delete-branch

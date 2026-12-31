@@ -14,6 +14,18 @@
 
 * { box-sizing: border-box; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 49% 49%, #151b2a 0, #0d111a 37%, #090b12 75%); }
+
+/* PARTY MODE: neon flash effect */
+body.party-flash {
+  animation: party-flash-bg 0.7s cubic-bezier(.7,0,.3,1);
+}
+@keyframes party-flash-bg {
+  0% { filter: brightness(1.5) saturate(2) hue-rotate(0deg); }
+  30% { filter: brightness(2.2) saturate(3) hue-rotate(90deg); }
+  60% { filter: brightness(1.7) saturate(2.5) hue-rotate(270deg); }
+  100% { filter: brightness(1) saturate(1) hue-rotate(0deg); }
+}
+
 button { font: inherit; }
 .app-shell { max-width: 1440px; min-height: 100vh; margin: 0 auto; padding: 0 7.1%; }
 .topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }

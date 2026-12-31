@@ -163,7 +163,26 @@ export function hardDrop(): void {
   lockPiece();
 }
 
-export function lockPiece(): void {
+// --- PARTY MODE ---
+const PARTY_COLORS = [
+  '#ff00cc', '#00ffe7', '#ffe600', '#ff6b6b', '#39ff14', '#b48aff', '#ffad61', '#63e6a4', '#5b9cff', '#ff6b85', '#ffd166', '#b78aff', '#ff61e6', '#61e6a7', '#e5773b', '#8053d6', '#28aa78', '#e89a35', '#1199c4', '#3864d8'
+];
+const PARTY_MEMES = [
+  'EZ!', 'NO CHILL!', 'BLOCK PARTY!', 'GAMER MOVE!', 'POGGERS!', 'YEAH BUDDY!', 'LET\'S GO!', 'INSANE!', 'BLOCKED!', 'SWEET!', 'CRAZY!', 'WOW!', 'BIG CLEAR!', 'HYPE!', 'SO CLEAN!', 'SPEEDRUN!', 'BRAINROT!', 'PARTY TIME!', 'TETRIS GOD!', 'CHAOS!'
+];
+let partyTimeout: number | null = null;
+let partyLines: number[] = [];
+let partyColor = '';
+let partyMeme = '';
+
+function randomPartyColor() {
+  return PARTY_COLORS[Math.floor(Math.random() * PARTY_COLORS.length)];
+}
+function randomPartyMeme() {
+  return PARTY_MEMES[Math.floor(Math.random() * PARTY_MEMES.length)];
+}
+
+function lockPiece(): void {
   for (let y = 0; y < active.matrix.length; y++) {
     for (let x = 0; x < active.matrix[y].length; x++) {
       if (!active.matrix[y][x]) continue;
@@ -174,9 +193,11 @@ export function lockPiece(): void {
   }
 
   let cleared = 0;
-  board = board.filter((row) => {
+  let clearedLines: number[] = [];
+  board = board.filter((row, idx) => {
     if (row.every((cell) => cell !== null)) {
       cleared += 1;
+      clearedLines.push(idx);
       return false;
     }
     return true;
@@ -188,10 +209,71 @@ export function lockPiece(): void {
     score += (rewards[cleared] ?? 800) * level;
     lines += cleared;
     level = Math.floor(lines / 10) + 1;
+    // PARTY MODE: trigger flash and meme
+    partyLines = clearedLines;
+    partyColor = randomPartyColor();
+    partyMeme = randomPartyMeme();
+    document.body.classList.add('party-flash');
+    if (partyTimeout) clearTimeout(partyTimeout);
+    partyTimeout = window.setTimeout(() => {
+      document.body.classList.remove('party-flash');
+      partyLines = [];
+      partyMeme = '';
+    }, 700);
   }
   updateStats();
   spawnNext();
 }
+
+// PATCHED drawBoard with PARTY MODE
+function drawBoard(): void {
+  context.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+  context.fillStyle = '#0c101a';
+  context.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+  context.strokeStyle = 'rgba(145, 163, 194, 0.075)';
+  context.lineWidth = 1;
+  for (let x = 0; x <= COLUMNS; x++) {
+    context.beginPath(); context.moveTo(x * CELL + 0.5, 0); context.lineTo(x * CELL + 0.5, gameCanvas.height); context.stroke();
+  }
+  for (let y = 0; y <= ROWS; y++) {
+    context.beginPath(); context.moveTo(0, y * CELL + 0.5); context.lineTo(gameCanvas.width, y * CELL + 0.5); context.stroke();
+  }
+
+  board.forEach((row, y) => row.forEach((type, x) => { if (type) paintBlock(context, type, x * CELL, y * CELL, CELL); }));
+
+  // PARTY MODE: draw meme phrase on cleared lines
+  if (partyLines.length && partyMeme) {
+    context.save();
+    context.font = 'bold 22px DM Mono, monospace';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.shadowColor = partyColor;
+    context.shadowBlur = 18;
+    context.fillStyle = partyColor;
+    partyLines.forEach((y) => {
+      context.fillText(partyMeme, gameCanvas.width / 2, y * CELL + CELL / 2);
+    });
+    context.restore();
+  }
+
+  if (!gameOver) {
+    let ghostY = active.y;
+    while (!collision(active, 0, ghostY - active.y + 1)) ghostY++;
+    active.matrix.forEach((row, y) => row.forEach((value, x) => {
+      if (!value || ghostY + y < 0) return;
+      const px = (active.x + x) * CELL;
+      const py = (ghostY + y) * CELL;
+      context.strokeStyle = 'rgba(190, 204, 229, 0.32)';
+      context.lineWidth = 1;
+      context.strokeRect(px + 3.5, py + 3.5, CELL - 7, CELL - 7);
+    }));
+    active.matrix.forEach((row, y) => row.forEach((value, x) => {
+      if (value) paintBlock(context, active.type, (active.x + x) * CELL, (active.y + y) * CELL, CELL);
+    }));
+  }
+}
+
 
 function finishGame(): void {
   gameOver = true;
@@ -267,38 +349,8 @@ function paintBlock(ctx: CanvasRenderingContext2D, type: PieceType, x: number, y
   ctx.fillRect(x + inset * 2, y + size - inset * 3, size - inset * 4, Math.max(1, size * 0.06));
 }
 
-function drawBoard(): void {
-  context.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
-  context.fillStyle = '#0c101a';
-  context.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+// (removed duplicate drawBoard)
 
-  context.strokeStyle = 'rgba(145, 163, 194, 0.075)';
-  context.lineWidth = 1;
-  for (let x = 0; x <= COLUMNS; x++) {
-    context.beginPath(); context.moveTo(x * CELL + 0.5, 0); context.lineTo(x * CELL + 0.5, gameCanvas.height); context.stroke();
-  }
-  for (let y = 0; y <= ROWS; y++) {
-    context.beginPath(); context.moveTo(0, y * CELL + 0.5); context.lineTo(gameCanvas.width, y * CELL + 0.5); context.stroke();
-  }
-
-  board.forEach((row, y) => row.forEach((type, x) => { if (type) paintBlock(context, type, x * CELL, y * CELL, CELL); }));
-
-  if (!gameOver) {
-    let ghostY = active.y;
-    while (!collision(active, 0, ghostY - active.y + 1)) ghostY++;
-    active.matrix.forEach((row, y) => row.forEach((value, x) => {
-      if (!value || ghostY + y < 0) return;
-      const px = (active.x + x) * CELL;
-      const py = (ghostY + y) * CELL;
-      context.strokeStyle = 'rgba(190, 204, 229, 0.32)';
-      context.lineWidth = 1;
-      context.strokeRect(px + 3.5, py + 3.5, CELL - 7, CELL - 7);
-    }));
-    active.matrix.forEach((row, y) => row.forEach((value, x) => {
-      if (value) paintBlock(context, active.type, (active.x + x) * CELL, (active.y + y) * CELL, CELL);
-    }));
-  }
-}
 
 function drawPreview(ctx: CanvasRenderingContext2D, types: (PieceType | null)[], slots: number): void {
   const width = ctx.canvas.width;

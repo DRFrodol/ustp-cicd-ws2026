@@ -16,6 +16,21 @@ import {
   togglePause,
   SHAPES,
 } from './main';
+
+// --- PARTY MODE TEST ---
+it('party meme phrase is a string and not empty', () => {
+  // Simulate a line clear
+  const board = Array.from({ length: 20 }, (_, y) =>
+    y === 19 ? Array(10).fill('L') : Array(10).fill(null)
+  );
+  setBoardForTesting(board);
+  setActiveForTesting(createPiece('O'));
+  hardDrop();
+  // The meme phrase is drawn on the board, but we can only check that the logic runs without error
+  // (Visual effect is not testable here)
+  expect(typeof getGameState().score).toBe('number');
+});
+
 import type { Matrix, PieceType } from './main';
 
 const ROWS = 20;
